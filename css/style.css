@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   Jurris Leuwe Tolosa — Portfolio
+   Jurris Leuwe Tolosa, Portfolio
    Palette: deep ink navy + electric indigo, balanced with a warm amber
    (complementary pair). All text tokens verified ≥ WCAG AA in both themes.
    ═══════════════════════════════════════════════════════════ */
@@ -174,7 +174,7 @@ section[id] { scroll-margin-top: 70px; }
 .hero h1 .ln > span { display: block; transform: translateY(110%); transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: var(--d, 0s); }
 .loaded .hero h1 .ln > span { transform: none; }
 .no-js .hero h1 .ln > span { transform: none; }
-.grad { background: linear-gradient(95deg, var(--accent-text) 10%, var(--accent-2-text) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad { background: linear-gradient(95deg, var(--accent-text) 10%, var(--accent-2-text) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.12em; margin-right: -0.04em; }
 .hero-sub { font-size: clamp(1.05rem, 1.5vw, 1.28rem); color: var(--muted); max-width: 54ch; }
 .hero-sub strong { color: var(--text); font-weight: 700; }
 .roles { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }

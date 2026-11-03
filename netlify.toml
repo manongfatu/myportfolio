@@ -1,4 +1,4 @@
-# Netlify configuration — Jurris Leuwe Tolosa portfolio
+# Netlify configuration: Jurris Leuwe Tolosa portfolio
 [build]
   publish = "."
   command = ""

@@ -1,4 +1,4 @@
-/* three.js background — a soft, slow particle wave field.
+/* three.js background, a soft, slow particle wave field.
    Theme-aware, pauses when the tab is hidden, honours the Motion toggle. */
 (function () {
   var canvas = document.getElementById("bg-canvas");

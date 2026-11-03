@@ -33,7 +33,7 @@
   function paintMotion() {
     var off = motionOff();
     motionBtn.setAttribute("aria-pressed", off ? "true" : "false");
-    motionBtn.title = off ? "Motion is reduced — click to enable" : "Reduce motion";
+    motionBtn.title = off ? "Motion is reduced, click to enable" : "Reduce motion";
   }
   paintMotion();
   motionBtn.addEventListener("click", function () {
