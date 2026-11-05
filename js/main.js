@@ -18,7 +18,7 @@
   /* ───────── Theme ───────── */
   var themeBtn = $("#theme-toggle");
   var metaTheme = $('meta[name="theme-color"]');
-  function paintMeta() { if (metaTheme) metaTheme.setAttribute("content", d.getAttribute("data-theme") === "light" ? "#f6f7fc" : "#0a0e1a"); }
+  function paintMeta() { if (metaTheme) metaTheme.setAttribute("content", d.getAttribute("data-theme") === "light" ? "#f3f0ea" : "#0f0e0d"); }
   paintMeta();
   themeBtn.addEventListener("click", function () {
     var next = d.getAttribute("data-theme") === "light" ? "dark" : "light";
@@ -119,7 +119,7 @@
   window.addEventListener("scroll", onScroll, { passive: true });
 
   var links = $$("#nav-links a");
-  var secs = ["home", "about", "services", "workflow", "portfolio", "contact"].map(function (id) { return document.getElementById(id); });
+  var secs = ["home", "video", "about", "services", "workflow", "portfolio", "contact"].map(function (id) { return document.getElementById(id); });
   var spy = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       if (e.isIntersecting) {
@@ -178,9 +178,52 @@
       var t = e.target.closest ? e.target.closest("[data-cursor],a,button,.chip,.acc-btn") : null;
       ring.classList.remove("link", "view");
       if (!t) return;
-      if (t.getAttribute("data-cursor") === "view") { lab.textContent = "View"; ring.classList.add("view"); }
+      var kind = t.getAttribute("data-cursor");
+      if (kind === "view" || kind === "play") { lab.textContent = kind === "play" ? "Play" : "View"; ring.classList.add("view"); }
       else ring.classList.add("link");
     });
+  }
+
+  /* ───────── Soft cursor glow ───────── */
+  var glow = $("#glow");
+  if (fine && glow) {
+    var gx = window.innerWidth * 0.7, gy = window.innerHeight * 0.2, gtx = gx, gty = gy;
+    window.addEventListener("pointermove", function (e) { gtx = e.clientX; gty = e.clientY; }, { passive: true });
+    (function gl() {
+      gx = lerp(gx, gtx, 0.08); gy = lerp(gy, gty, 0.08);
+      glow.style.setProperty("--gx", gx + "px"); glow.style.setProperty("--gy", gy + "px");
+      requestAnimationFrame(gl);
+    })();
+  }
+
+  /* ───────── Video player + chapters ───────── */
+  var vid = $("#intro-video"), player = $("#player"), playBtn = $("#play-btn");
+  if (vid && playBtn) {
+    var chBtns = $$("#chapters button");
+    function startVid(t) {
+      player.classList.add("playing");
+      vid.setAttribute("controls", "");
+      if (typeof t === "number") {
+        var seek = function () { try { vid.currentTime = t; } catch (e) {} };
+        if (vid.readyState > 0) seek(); else vid.addEventListener("loadedmetadata", seek, { once: true });
+      }
+      var p = vid.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    playBtn.addEventListener("click", function () { startVid(); });
+    chBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = +b.getAttribute("data-t");
+        startVid(t);
+        player.scrollIntoView({ behavior: motionOff() ? "auto" : "smooth", block: "center" });
+      });
+    });
+    vid.addEventListener("timeupdate", function () {
+      var cur = vid.currentTime, active = -1;
+      chBtns.forEach(function (b, i) { if (cur >= +b.getAttribute("data-t") - 0.2) active = i; });
+      chBtns.forEach(function (b, i) { b.classList.toggle("on", i === active); });
+    });
+    vid.addEventListener("ended", function () { player.classList.remove("playing"); vid.removeAttribute("controls"); vid.load(); chBtns.forEach(function (b) { b.classList.remove("on"); }); });
   }
 
   /* ───────── Magnetic buttons ───────── */
@@ -207,7 +250,7 @@
   /* ───────── Hero parallax (mouse) ───────── */
   var stageWrap = $("#stage-wrap"), heroImg = $("#hero-img");
   if (fine && stageWrap) {
-    var floats = $$(".chip-float", stageWrap);
+    var floats = $$(".tag", stageWrap);
     var hero = $("#home");
     hero.addEventListener("pointermove", function (e) {
       if (motionOff()) return;
@@ -223,8 +266,9 @@
   /* ───────── Marquee with scroll-velocity boost ───────── */
   var skills = ["WordPress", "Divi", "Elementor Pro", "Cursor", "Vercel", "Netlify", "PHP", "JavaScript", "HTML & CSS", "Figma", "Illustrator", "Photoshop", "Cloudflare", "WPEngine", "Web3", "OBS Studio"];
   var rows = [];
-  ["mq1", "mq2"].forEach(function (id, idx) {
+  ["mq1"].forEach(function (id, idx) {
     var row = document.getElementById(id);
+    if (!row) return;
     var list = idx === 0 ? skills : skills.slice().reverse();
     var html = list.map(function (s) { return '<span class="mq-item">' + s + "</span>"; }).join("");
     row.innerHTML = html + html + html + html;
