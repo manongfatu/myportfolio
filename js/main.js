@@ -168,6 +168,8 @@
       if (!shown) { shown = true; rx = mx; ry = my; d.classList.add("has-cursor"); }
     }, { passive: true });
     d.addEventListener("mouseleave", function () { d.classList.remove("has-cursor"); shown = false; });
+    // the pointer belongs to the demo while it is over a live site
+    window.addEventListener("demoenter", function () { d.classList.remove("has-cursor"); shown = false; });
     (function loop() {
       rx = lerp(rx, mx, 0.2); ry = lerp(ry, my, 0.2);
       cur.style.transform = "translate(" + mx + "px," + my + "px)";
@@ -179,7 +181,7 @@
       ring.classList.remove("link", "view");
       if (!t) return;
       var kind = t.getAttribute("data-cursor");
-      if (kind === "view" || kind === "play") { lab.textContent = kind === "play" ? "Play" : "View"; ring.classList.add("view"); }
+      if (kind) { lab.textContent = kind.charAt(0).toUpperCase() + kind.slice(1); ring.classList.add("view"); }
       else ring.classList.add("link");
     });
   }
@@ -264,7 +266,7 @@
   }
 
   /* ───────── Marquee with scroll-velocity boost ───────── */
-  var skills = ["WordPress", "Divi", "Elementor Pro", "Cursor", "Vercel", "Netlify", "PHP", "JavaScript", "HTML & CSS", "Figma", "Illustrator", "Photoshop", "Cloudflare", "WPEngine", "Web3", "OBS Studio"];
+  var skills = ["WordPress", "Divi", "Elementor Pro", "Claude", "ChatGPT", "Next.js", "Three.js", "Cursor", "Vercel", "Netlify", "PHP", "JavaScript", "HTML & CSS", "Figma", "Illustrator", "Photoshop", "Cloudflare", "WPEngine", "Web3", "OBS Studio"];
   var rows = [];
   ["mq1"].forEach(function (id, idx) {
     var row = document.getElementById(id);
@@ -337,18 +339,121 @@
     });
   });
 
+  /* ───────── Live builds: tabs + in-page demos ───────── */
+  var buildsEl = $("#builds"), bTabs = $$(".bd-tab"), bPanels = $$(".bd-panel");
+  var SIZES = { desktop: [1425, 732], phone: [390, 732] };
+  var roomy = window.matchMedia("(min-width: 721px)"); // smaller screens open the real site instead
+  if (buildsEl) {
+    buildsEl.classList.add("js-builds");
+    var fitFrame = function (panel) {
+      var screen = $(".bd-screen", panel), fr = $("iframe", panel);
+      if (!fr || !screen.clientWidth) return;
+      var s = SIZES[screen.getAttribute("data-view")];
+      fr.style.width = s[0] + "px"; fr.style.height = s[1] + "px";
+      fr.style.transform = "scale(" + screen.clientWidth / s[0] + ")";
+    };
+    var stopDemo = function (panel) {
+      var box = $(".bd-frame", panel);
+      if (box) box.remove();
+      $(".bd-screen", panel).classList.remove("live");
+      $(".bd-load", panel).textContent = "";
+      $(".bd-stop-demo", panel).hidden = true;
+    };
+    var startDemo = function (panel, url) {
+      var name = panel.getAttribute("data-name"), screen = $(".bd-screen", panel), msg = $(".bd-load", panel);
+      stopDemo(panel);
+      var box = document.createElement("div"), fr = document.createElement("iframe");
+      box.className = "bd-frame";
+      fr.title = "Live demo of " + name;
+      fr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
+      fr.setAttribute("allow", "autoplay");
+      fr.src = url;
+      msg.textContent = "Loading " + name;
+      var slow = setTimeout(function () { if (box.isConnected) msg.textContent = "Still loading. You can also open the full site."; }, 9000);
+      fr.addEventListener("load", function () { clearTimeout(slow); if (box.isConnected) msg.textContent = ""; });
+      box.addEventListener("mouseenter", function () { window.dispatchEvent(new Event("demoenter")); });
+      box.appendChild(fr);
+      screen.insertBefore(box, msg);
+      screen.classList.add("live");
+      $(".bd-stop-demo", panel).hidden = false;
+      fitFrame(panel);
+    };
+    var selectBuild = function (i, focus) {
+      bTabs.forEach(function (t, n) {
+        var on = n === i;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+        if (!on) stopDemo(bPanels[n]); // only one live site at a time
+        bPanels[n].hidden = !on;
+        bPanels[n].classList.toggle("enter", on);
+      });
+    };
+    selectBuild(0);
+    bTabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { if (t.getAttribute("aria-selected") !== "true") selectBuild(i); });
+      t.addEventListener("keydown", function (e) {
+        var n = bTabs.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (to == null) return;
+        e.preventDefault(); selectBuild(to, true);
+      });
+    });
+    $$("[data-build]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        var i = bPanels.indexOf(document.getElementById("bp-" + a.getAttribute("data-build")));
+        if (i > -1) selectBuild(i);
+      });
+    });
+    bPanels.forEach(function (panel) {
+      var screen = $(".bd-screen", panel), views = $$("[data-view]", $(".bd-views", panel));
+      var plain = function (e) { return e.metaKey || e.ctrlKey || e.shiftKey || !roomy.matches; };
+      $(".bd-start", panel).addEventListener("click", function (e) {
+        if (plain(e)) return;
+        e.preventDefault(); startDemo(panel, this.href); $(".bd-stop-demo", panel).focus({ preventScroll: true });
+      });
+      $$(".bd-stop", panel).forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          if (plain(e)) return;
+          e.preventDefault(); startDemo(panel, a.href);
+          $(".bd-stage", panel).scrollIntoView({ behavior: motionOff() ? "auto" : "smooth", block: "center" });
+        });
+      });
+      $(".bd-stop-demo", panel).addEventListener("click", function () { stopDemo(panel); $(".bd-start", panel).focus({ preventScroll: true }); });
+      views.forEach(function (b) {
+        b.addEventListener("click", function () {
+          screen.setAttribute("data-view", b.getAttribute("data-view"));
+          views.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          fitFrame(panel);
+        });
+      });
+    });
+    window.addEventListener("resize", function () {
+      bPanels.forEach(function (p) { if (!roomy.matches) stopDemo(p); else fitFrame(p); });
+    });
+  }
+
   /* ───────── Portfolio filter ───────── */
   var items = $$(".p-item"), fbtns = $$(".f-btn");
+  var FIRST = 12, showAll = $("#show-all"), expanded = false, filter = "all";
+  function trim() { // "All" starts with a short selection
+    var cut = filter === "all" && !expanded;
+    items.forEach(function (it, i) { it.classList.toggle("later", cut && i >= FIRST); });
+    showAll.hidden = !cut;
+  }
+  trim();
+  showAll.addEventListener("click", function () { expanded = true; trim(); items[FIRST].focus({ preventScroll: true }); });
   fbtns.forEach(function (b) {
     b.addEventListener("click", function () {
       var f = b.getAttribute("data-filter");
       fbtns.forEach(function (x) { var on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+      filter = f;
       items.forEach(function (it) { it.classList.add("fade"); });
       setTimeout(function () {
         items.forEach(function (it) {
           var show = f === "all" || it.getAttribute("data-category").split(" ").indexOf(f) > -1;
           it.classList.toggle("hide", !show);
         });
+        trim();
         requestAnimationFrame(function () { items.forEach(function (it) { it.classList.remove("fade"); }); });
       }, motionOff() ? 0 : 250);
     });
@@ -357,7 +462,7 @@
   /* ───────── Lightbox with zoom / pan ───────── */
   var lb = $("#lb"), stage = $("#lb-stage"), img = $("#lb-img");
   var list = [], idx = 0, scale = 1, tx = 0, ty = 0, lastFocus = null;
-  function visible() { return items.filter(function (it) { return !it.classList.contains("hide"); }); }
+  function visible() { return items.filter(function (it) { return !it.classList.contains("hide") && !it.classList.contains("later"); }); }
   function apply() {
     img.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
     stage.classList.toggle("zoomed", scale > 1);
