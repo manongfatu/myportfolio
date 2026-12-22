@@ -415,7 +415,7 @@
         a.addEventListener("click", function (e) {
           if (plain(e)) return;
           e.preventDefault(); startDemo(panel, a.href);
-          $(".bd-stage", panel).scrollIntoView({ behavior: motionOff() ? "auto" : "smooth", block: "center" });
+          $(".bd-stage", panel).scrollIntoView({ behavior: motionOff() ? "auto" : "smooth", block: "start" });
         });
       });
       $(".bd-stop-demo", panel).addEventListener("click", function () { stopDemo(panel); $(".bd-start", panel).focus({ preventScroll: true }); });

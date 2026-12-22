@@ -322,7 +322,7 @@ section.alt { background: var(--bg-2); border-block: 1px solid var(--line); }
 .bd-panel.enter { animation: bdIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @keyframes bdIn { from { opacity: 0; transform: translateY(14px); } }
 
-.bd-stage { --fg: #17181b; --edge: rgba(23, 24, 27, 0.45); color: var(--fg); border-radius: 28px; padding: clamp(14px, 2vw, 24px) clamp(14px, 4.4vw, 60px) clamp(28px, 4.4vw, 60px); }
+.bd-stage { scroll-margin-top: 84px; --fg: #17181b; --edge: rgba(23, 24, 27, 0.45); color: var(--fg); border-radius: 28px; padding: clamp(14px, 2vw, 24px) clamp(14px, 4.4vw, 60px) clamp(28px, 4.4vw, 60px); }
 .bd-silong { --fg: #ffffff; --edge: rgba(255, 255, 255, 0.55); background: #5f0b22; }
 .bd-lalim { --fg: #1b2559; --edge: rgba(27, 37, 89, 0.5); background: #a9d9cf; }
 .bd-leuwe { background: #ffc928; }
