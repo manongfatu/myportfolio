@@ -369,8 +369,10 @@
       fr.setAttribute("allow", "autoplay");
       fr.src = url;
       msg.textContent = "Loading " + name;
-      var slow = setTimeout(function () { if (box.isConnected) msg.textContent = "Still loading. You can also open the full site."; }, 9000);
-      fr.addEventListener("load", function () { clearTimeout(slow); if (box.isConnected) msg.textContent = ""; });
+      // a site is often usable before "load" fires, so the note never stays longer than this
+      var clear = function () { clearTimeout(timer); if (box.isConnected) msg.textContent = ""; };
+      var timer = setTimeout(clear, 5000);
+      fr.addEventListener("load", clear);
       box.addEventListener("mouseenter", function () { window.dispatchEvent(new Event("demoenter")); });
       box.appendChild(fr);
       screen.insertBefore(box, msg);
