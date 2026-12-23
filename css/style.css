@@ -309,8 +309,8 @@ section.alt { background: var(--bg-2); border-block: 1px solid var(--line); }
 .wf-card p { margin-bottom: 16px; }
 
 /* ───────── Live builds ───────── */
-.bd-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-strong); }
-.bd-tab { position: relative; display: flex; flex-direction: column; justify-content: flex-start; padding: 22px 16px 24px 0; text-align: left; color: var(--muted); transition: color 0.2s; }
+.bd-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bd-tab { position: relative; display: flex; flex-direction: column; justify-content: flex-start; padding: 22px 16px 24px 0; text-align: left; color: var(--muted); border-top: 1px solid var(--line-strong); transition: color 0.2s; }
 .bd-tab::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .bd-tab[aria-selected="true"]::before { transform: scaleX(1); }
 .bd-tab:hover, .bd-tab[aria-selected="true"] { color: var(--text); }
@@ -326,6 +326,7 @@ section.alt { background: var(--bg-2); border-block: 1px solid var(--line); }
 .bd-silong { --fg: #ffffff; --edge: rgba(255, 255, 255, 0.55); background: #5f0b22; }
 .bd-lalim { --fg: #1b2559; --edge: rgba(27, 37, 89, 0.5); background: #a9d9cf; }
 .bd-leuwe { background: #ffc928; }
+.bd-tustado { background: #d8ae85; }
 .bd-stage :focus-visible { outline-color: var(--fg); }
 .bd-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; min-height: 44px; margin-bottom: clamp(12px, 1.6vw, 20px); font-size: 0.92rem; font-weight: 700; }
 .bd-url { display: inline-flex; align-items: center; gap: 8px; }
@@ -505,6 +506,7 @@ footer .icon-btn:hover { background: var(--bg); color: var(--text); }
   .acc-btn { grid-template-columns: 36px minmax(0, 1fr) 40px; gap: 12px; }
   .ai-grid { grid-template-columns: 1fr; }
   .ai-grid li, .ai-grid li:nth-child(n + 4) { grid-column: auto; }
+  .bd-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bd-tab { padding: 16px 8px 18px 0; }
   .bd-tab-k { font-size: 0.8rem; line-height: 1.35; }
   .bd-info { grid-template-columns: 1fr; }
