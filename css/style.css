@@ -107,7 +107,7 @@ dd a:hover, .xp a:hover { text-decoration: underline; text-underline-offset: 3px
 /* Homepage opening */
 .hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; min-height: min(720px, calc(100svh - 104px)); padding: 0; border-radius: var(--radius); background: var(--accent); color: var(--ink); }
 .hero-copy { align-self: center; padding: clamp(32px, 4.4vw, 64px); padding-right: 0; }
-.hero h1 { font-size: clamp(2.6rem, 6vw, 5.5rem); text-wrap: wrap; }
+.hero h1 { font-size: clamp(2.6rem, 6vw, 5.5rem); line-height: 1.06; text-wrap: wrap; }
 .hero p { margin: clamp(20px, 2.4vw, 32px) 0; font-size: clamp(1.1rem, 1.5vw, 1.3rem); font-weight: 500; line-height: 1.5; max-width: 42ch; }
 .hero-pic { justify-self: center; align-self: end; width: auto; height: min(660px, calc(100svh - 150px)); max-width: none; animation: rise 0.9s var(--ease) both; }
 @keyframes rise { from { transform: translateY(9%); } }
